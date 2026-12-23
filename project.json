@@ -1,0 +1,52 @@
+{
+  "title": "River ledger",
+  "words": "Dam rivers",
+  "what": [
+    "Put a dam on a real Indian river and watch who goes dry.",
+    "The river is the Cauvery, which Karnataka and Tamil Nadu have fought over for more than a century. The map is its real terrain, and the ten years are ten real monsoons, from June 2016 to May 2026. Everything you take shows up as somebody's loss, because the ledger always has to balance."
+  ],
+  "pictures": [
+    { "src": "shots/red.jpg", "say": "One wall, 2016" },
+    { "src": "shots/floods.jpg", "say": "Same wall, new rule" },
+    { "src": "shots/lake.jpg", "say": "The lake at Mekedatu" },
+    { "src": "shots/judge.jpg", "say": "You are the judge" },
+    { "src": "shots/check.jpg", "say": "Model against gauges" }
+  ],
+  "use": [
+    "Tap the yellow dot to build a dam.",
+    "Change its rule and watch the red come and go. Red is water that no longer comes, yellow is water that was not there before.",
+    "Pick another year. The bars at the bottom are ten monsoons, wet and dry.",
+    "Press Learn for eight small challenges. The last one asks you to find water for Bengaluru without drying a single farm."
+  ],
+  "built": [
+    "It is a daily water balance, not a cartoon. Rain and river flow come in, 478 pieces of river carry it, six real dams and your own store and release it, farms and cities take it, and some drains back. Water in minus water out is under 0.001 TMC in every year.",
+    "The dams are cut into real terrain. For 429 places on the river, the lake behind a wall of any height was measured by pouring water into the land. At Mekedatu this gives 62 TMC over 50 km², where the official plan says 67 TMC over 50 km².",
+    "The rain below the big dams had to come from space. River gauges alone gave a poor picture of the side streams, so the model uses NASA satellite rain and a simple soil that has to fill before water runs off.",
+    "It was tuned on five years and tested on the other five. For water crossing the state border each month it scores 0.91 out of 1 on years it was never tuned on."
+  ],
+  "stack": [
+    { "name": "JavaScript", "why": "runs ten years of river in the browser, in a background worker" },
+    { "name": "three.js", "why": "draws the plaster relief, the river and the lakes" },
+    { "name": "Python", "why": "turned raw terrain, rain and dam readings into the model's data" },
+    { "name": "SVG", "why": "draws the ledger, the years and the checks" }
+  ],
+  "research": [
+    { "text": "Daily dam levels and river flow. They drive the model and also test it.", "source": "Central Water Commission readings, collected by Diagram Chasing", "url": "https://github.com/diagram-chasing/cwc-flood-forecasts" },
+    { "text": "Flow at Biligundulu, where the river crosses from Karnataka to Tamil Nadu. This is the main check.", "source": "tn-water-panels dataset", "url": "https://huggingface.co/datasets/nameissakthi/tn-water-panels" },
+    { "text": "Satellite rain for the parts of the basin with no usable gauge.", "source": "NASA POWER (IMERG)", "url": "https://power.larc.nasa.gov/" },
+    { "text": "How much land each big dam in Karnataka waters.", "source": "Ekka and others, Hydrology and Earth System Sciences, 2024", "url": "https://hess.copernicus.org/articles/28/3219/2024/" },
+    { "text": "Every river reach and the area that drains into it.", "source": "TDX-Hydro through GEOGLOWS", "url": "https://geoglows.org/" },
+    { "text": "The shape of the land.", "source": "AWS Terrain Tiles", "url": "https://registry.opendata.aws/terrain-tiles/" }
+  ],
+  "limits": [
+    "It is a teaching model. Do not plan a real dam, or argue a court case, with it.",
+    "In the 2022 floods it sends 23% too little water over the border.",
+    "Groundwater, money, and the forest and villages under a new lake are not in it.",
+    "Kabini is the weakest dam in the check, with a score of 0.40."
+  ],
+  "know": [
+    "A dam makes no water. In a dry year it takes it from someone.",
+    "The same wall can dry 1.7 lakh hectares, or none. Only its rule changed.",
+    "Bengaluru's pipes leak more than this dam would bring it."
+  ]
+}

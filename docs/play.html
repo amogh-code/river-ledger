@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>River ledger: dam or divert the Cauvery and see who loses water</title>
+<meta name="description" content="A playable model of the Cauvery river. Build a dam, send water to a city, and watch which farms go dry. Real terrain, ten real monsoons. Built by Amogh Sai Krishnan.">
+<meta name="theme-color" content="#BCC7CB">
+<meta property="og:title" content="River ledger"><meta property="og:description" content="Dam or divert the Cauvery and see who loses water."><meta property="og:image" content="https://amogh-code.github.io/river-ledger/cover.jpg">
+<link rel="icon" href="icon.svg">
+<link rel="preload" href="fonts/anek-latin-latin-wdth-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<canvas id="gl" tabindex="0" aria-label="3D model of the Cauvery basin. Arrow keys move, plus and minus zoom."></canvas>
+<canvas id="ov" aria-hidden="true"></canvas>
+<div id="labels" aria-hidden="true"></div>
+<header id="top">
+  <h1>River ledger</h1>
+</header>
+<nav id="modes" aria-label="Views"></nav>
+<div id="impact" aria-live="polite"></div>
+<div id="tools" role="toolbar" aria-label="Change the river"></div>
+<section id="card" hidden></section>
+<aside id="ledger" aria-label="The year's ledger"><button id="ledgerToggle" aria-expanded="false"></button><div id="ledgerBody"></div></aside>
+<footer id="time"><div id="years" role="radiogroup" aria-label="Pick a year"></div><button id="play" aria-label="Play the year"></button><div id="hydro"></div></footer>
+<div id="caption" hidden></div>
+<section id="intro"><div><h2>Dam the river.</h2><div class="row"><button class="big" id="watch">Watch, 60 seconds</button><button class="big alt" id="go">Play</button></div></div></section>
+<dialog id="sheet"></dialog>
+<div id="load"><svg viewBox="0 0 200 20" width="200" aria-hidden="true"><path d="M2 10C20 2 32 18 50 10S82 2 100 10s32 8 50 0 32-8 48 0" fill="none" stroke="#1D2FA8" stroke-width="5" stroke-linecap="round" pathLength="100" stroke-dasharray="0 100"/></svg><p>Filling the river</p></div>
+<noscript><p style="padding:2rem">This model needs JavaScript to run the river.</p></noscript>
+<script src="https://amogh-code.github.io/signature.js" defer></script>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

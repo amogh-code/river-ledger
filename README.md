@@ -68,3 +68,7 @@ node tools/check.mjs               # the scores above
 - Type: Anek (SIL Open Font License). 3D: [three.js](https://threejs.org/) (MIT)
 
 The code is MIT. The files in `docs/data/` are derived from the sources above and keep their licences.
+
+## The start page
+
+`index.html` is the start page: what this is, how to use it, then Start. The project itself is `play.html` beside it. The start page is written by [`start/make.mjs`](https://github.com/amogh-code/amogh-code.github.io/tree/main/start) in the home page repo, so change it there. Links with a `?` or `#` skip straight to `play.html`.

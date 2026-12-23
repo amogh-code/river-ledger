@@ -2,34 +2,217 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<script>if(location.search||location.hash)location.replace('play.html'+location.search+location.hash)</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>River ledger: dam or divert the Cauvery and see who loses water</title>
-<meta name="description" content="A playable model of the Cauvery river. Build a dam, send water to a city, and watch which farms go dry. Real terrain, ten real monsoons. Built by Amogh Sai Krishnan.">
+<title>River ledger: dam the Cauvery and see who loses water</title>
+<meta name="description" content="Put a dam on a real Indian river and watch who goes dry.">
+<meta name="author" content="Amogh Sai Krishnan">
+<meta property="og:title" content="River ledger"><meta property="og:description" content="Put a dam on a real Indian river and watch who goes dry."><meta property="og:url" content="https://amogh-code.github.io/river-ledger/"><meta property="og:image" content="https://amogh-code.github.io/river-ledger/shots/red.jpg"><meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#BCC7CB">
-<meta property="og:title" content="River ledger"><meta property="og:description" content="Dam or divert the Cauvery and see who loses water."><meta property="og:image" content="https://amogh-code.github.io/river-ledger/cover.jpg">
 <link rel="icon" href="icon.svg">
 <link rel="preload" href="fonts/anek-latin-latin-wdth-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="app.css">
+<style>
+@font-face{font-family:Anek;src:url(fonts/anek-latin-latin-wdth-normal.woff2) format("woff2");font-weight:100 800;font-stretch:75% 125%;font-display:swap}
+:root{--bg:#BCC7CB;--ink:#17222B;--head:Anek,sans-serif;--body:Anek,sans-serif;--hw:750;--track:-.015em;--pop:#17222B;--popink:#fff;--r:40px;--band:#1D2FA8;--bandink:#F6F6F2;--card:#F6F6F2;--truth:#D11F2F;--pr:20px;--br:10px;--takesize:clamp(46px,7.4vw,124px);--h1:clamp(40px,7.20vw,124px);--h1p:min(16.0vw,72px)}
+*{box-sizing:border-box;margin:0}
+html{background:var(--bg);color:var(--ink);font:var(--weight,500) 18px/1.5 var(--body);-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+body{overflow-x:clip}
+h1,h2,h3,.take p:first-child{font-family:var(--head);font-weight:var(--hw,700);line-height:1.02;letter-spacing:var(--track,-.02em);text-wrap:balance}
+p{text-wrap:pretty}
+a{color:inherit;text-underline-offset:.2em}
+img{display:block;width:100%;height:100%;object-fit:cover}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:3px solid currentColor;outline-offset:4px}
+.go{display:inline-flex;align-items:center;gap:.6em;min-height:60px;padding:.5em 1.5em;background:var(--pop);color:var(--popink);font:var(--bw,700) 21px/1.1 var(--body);text-decoration:none;border-radius:var(--r,0);border:var(--edge,0);touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:scale .5s var(--amogh-spring,ease)}
+.go:active{scale:.94;transition-duration:.06s}
+.go svg{width:.8em;height:.9em;fill:currentColor;flex:none}
+
+.hero{position:relative;min-height:100svh;display:grid;grid-template-columns:minmax(380px,5fr) 8fr;overflow:clip}
+.hero .words{padding:clamp(28px,5vw,80px);padding-right:clamp(24px,3vw,48px);padding-bottom:110px;align-self:center;display:grid;gap:26px;justify-items:start}
+h1{font-size:var(--h1);line-height:.92}
+.line{font-size:clamp(20px,1.75vw,27px);line-height:1.35;max-width:25em}
+.hero .view{display:block;position:relative;margin:clamp(20px,3vw,44px) 0 clamp(20px,3vw,44px);overflow:hidden;border-radius:var(--pr,0) 0 0 var(--pr,0);border:var(--frame,0);border-right:0;min-height:0}
+.hero .view img{position:absolute;inset:0;object-position:var(--focus,0 0);transition:transform .9s cubic-bezier(.2,.8,.2,1)}
+.hero .view:hover img{transform:scale(1.025)}
+.facts{display:flex;flex-wrap:wrap;gap:8px 22px;padding:0;list-style:none;font-size:16px}
+.facts li{display:flex;align-items:center;gap:.5em}
+.facts svg,.know svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+
+section{padding:clamp(64px,9vw,140px) clamp(20px,5vw,80px)}
+h2{font-size:clamp(36px,4.6vw,76px)}
+.idea{display:grid;grid-template-columns:5fr 6fr;gap:clamp(36px,6vw,110px);align-items:center}
+.idea .text{display:grid;gap:22px}
+.idea .text p{font-size:20px;max-width:32em}
+.guess{background:var(--card);color:var(--cardink,var(--ink));padding:clamp(22px,3vw,44px);border-radius:var(--pr,0);border:var(--frame,0);display:grid;gap:22px}
+.guess h3{font-size:clamp(23px,2.1vw,33px);line-height:1.15}
+.field{position:relative}
+.field input{position:absolute;inset:-14px 0;width:100%;height:calc(100% + 28px);opacity:0;margin:0;cursor:ew-resize;touch-action:pan-y}
+.field:has(input:focus-visible){outline:3px solid currentColor;outline-offset:8px}
+.dots{display:grid;grid-template-rows:repeat(var(--rows),1fr);grid-auto-flow:column;gap:clamp(2px,.45vw,6px);aspect-ratio:var(--ratio)}
+.dots i{display:grid;place-items:center;opacity:.2;transition:opacity .15s,color .3s,scale .4s var(--amogh-spring,ease)}
+.dots i svg,.dots i::before{width:100%;height:100%}
+.dots svg{fill:currentColor;overflow:visible}
+.dots i.me{opacity:1}
+.done .dots i.me{opacity:.45}
+.done .dots i.yes{opacity:1;color:var(--truth);scale:1.06}
+.bars{display:grid;gap:18px}
+.bars .bar{display:grid;gap:6px;font-size:16px}
+.bars b{display:block;height:clamp(34px,4vw,54px);background:currentColor;width:calc(var(--v)*1%);min-width:3px;border-radius:var(--br,0)}
+.bars .bar.mine b{opacity:.75;position:relative;transition:width .08s linear}
+.bars .bar.mine b::after{content:"";position:absolute;right:-5px;top:-7px;bottom:-7px;width:10px;border-radius:5px;background:currentColor}
+.bars .bar.real{display:none}
+.done .bars .bar.real{display:grid}
+.bars .bar.real b{background:var(--truth);animation:grow 1.1s cubic-bezier(.2,.9,.2,1) both}
+@keyframes grow{from{width:0}}
+.picks{display:grid;grid-template-columns:repeat(auto-fit,minmax(84px,1fr));gap:10px}
+.picks button{display:grid;justify-items:center;align-content:space-between;text-align:center;gap:12px;padding:18px 8px 14px;border:2px solid currentColor;border-radius:var(--br,0);font-weight:var(--bw,700);line-height:1.2;transition:opacity .3s,scale .5s var(--amogh-spring,ease)}
+.picks button:active{scale:.94}
+.picks svg{width:100%;max-width:92px;height:72px;fill:none;stroke:currentColor;stroke-width:3;stroke-linejoin:round;stroke-linecap:round;overflow:visible}
+.picks svg .f{fill:currentColor;stroke:none}
+.done .picks button{opacity:.38}
+.done .picks .mine{opacity:.75}
+.done .picks .yes{opacity:1;background:var(--truth);border-color:var(--truth);color:var(--truthink,#fff)}
+.read{display:flex;justify-content:space-between;align-items:center;gap:16px;min-height:56px}
+.read output{font:var(--hw,700) clamp(32px,3.4vw,50px)/1 var(--head)}
+.check{padding:14px 20px;min-height:48px;border:2px solid currentColor;border-radius:var(--r,0);font-weight:var(--bw,700)}
+.guess:not(.touched) .check{opacity:.4}
+.why{display:none;font-size:19px}
+.done .why{display:block}
+.done .check{display:none}
+
+.take{background:var(--band);color:var(--bandink);display:grid;gap:30px}
+.take p:first-child{font-size:var(--takesize,clamp(38px,6vw,100px));max-width:15em}
+.take p+p{font-size:clamp(19px,1.6vw,24px);max-width:36em}
+
+.how{padding-right:0}
+.how h2{margin-bottom:clamp(28px,4vw,56px)}
+.steps{list-style:none;padding:0;position:relative;display:grid;gap:4px;width:calc(38% - 30px);min-height:calc(56vw*.625);align-content:start;counter-reset:s}
+.steps li{counter-increment:s}
+.steps button{display:grid;grid-template-columns:2.2em 1fr;width:100%;padding:16px 0;opacity:.5;transition:opacity .2s}
+.steps button:hover{opacity:.8}
+.steps .on button{opacity:1}
+.steps button::before{content:counter(s);font:var(--hw,700) 30px/1.1 var(--head)}
+.steps h3{font-size:clamp(23px,2vw,32px);line-height:1.1}
+.steps p{grid-column:2;height:0;overflow:hidden;opacity:0;transition:opacity .3s}
+.steps .on p{height:auto;opacity:1;margin-top:8px}
+.steps figure{position:absolute;left:calc(100% + 40px);top:0;width:calc(61vw - 40px);aspect-ratio:16/10;overflow:hidden;border-radius:var(--pr,0) 0 0 var(--pr,0);border:var(--frame,0);border-right:0;opacity:0;visibility:hidden;transition:opacity .28s,visibility .28s}
+.steps .on figure{opacity:1;visibility:visible}
+
+.know{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(28px,4vw,64px)}
+.know h2{grid-column:1/-1}
+.know div{display:grid;gap:10px;align-content:start}
+.know svg{width:38px;height:38px}
+.know h3{font-size:25px}
+.end{min-height:76svh;background:var(--band);color:var(--bandink);display:grid;place-content:center;justify-items:center;text-align:center;gap:34px;padding-bottom:110px}
+.end h2{font-size:clamp(48px,9vw,150px);line-height:.94}
+.end .go{min-height:72px;font-size:25px}
+.end .more{font-size:17px}
+.float{box-shadow:0 0 0 3px var(--bg)!important;position:fixed;z-index:5;right:calc(18px + env(safe-area-inset-right));bottom:calc(14px + env(safe-area-inset-bottom));min-height:52px;font-size:18px;opacity:0;visibility:hidden;translate:0 20px;transition:opacity .2s,visibility .2s,translate .5s var(--amogh-spring,ease),scale .5s var(--amogh-spring,ease)}
+.float.show{opacity:1;visibility:visible;translate:0}
+.wipe{position:fixed;inset:0;z-index:9;background:var(--door,var(--bg));clip-path:circle(0 at var(--x) var(--y));pointer-events:none;visibility:hidden}
+.leaving .wipe{visibility:visible;clip-path:circle(150vmax at var(--x) var(--y));transition:clip-path .42s cubic-bezier(.6,0,.8,.4)}
+
+@media (max-width:820px){
+  html{font-size:17px}
+  .hero{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) auto;height:100svh;min-height:600px}
+  .hero .view{grid-row:1;margin:0;border-radius:0;border-width:0}
+  .hero .view img{object-position:var(--focusp,50% 0)}
+  .picks button{font-size:15px}
+  .hero .words{padding:22px 20px calc(82px + env(safe-area-inset-bottom));gap:14px;align-self:end;width:100%}
+  h1{font-size:var(--h1p)}
+  .line{font-size:19px;line-height:1.32}
+  .hero .go{width:100%;justify-content:center}
+  .facts{font-size:15px;gap:4px 16px}
+  .idea{grid-template-columns:1fr}
+  .idea .text p{font-size:18px}
+  .guess{margin-inline:-8px}
+  .how{padding-inline:0}
+  .how h2{padding-inline:20px}
+  .steps{width:auto;min-height:0;display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding:0 20px 8px;scroll-padding:20px;scrollbar-width:none;overscroll-behavior-x:contain}
+  .steps::-webkit-scrollbar{display:none}
+  .steps li{flex:0 0 min(80vw,340px);scroll-snap-align:start;display:flex;flex-direction:column;gap:14px}
+  .steps figure{order:-1;position:static;width:100%;aspect-ratio:39/62;opacity:1;visibility:visible;border-radius:var(--pr,0);border:var(--frame,0)}
+  .steps figure.wide{aspect-ratio:39/62}
+  .steps button{opacity:1;padding:0;cursor:default;grid-template-columns:1.7em 1fr}
+  .steps p{height:auto;opacity:1;margin-top:6px}
+  .know{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+h1,h2,h3,.take p:first-child{font-stretch:76%}h1,h2{line-height:.9}.take .go,.end .go{background:#F6F6F2;color:#17222B}.hero .view,.guess,.steps figure{box-shadow:0 14px 30px #17222b33}
+</style>
+<script src="https://amogh-code.github.io/signature.js" data-ink="dark" defer></script>
 </head>
 <body>
-<canvas id="gl" tabindex="0" aria-label="3D model of the Cauvery basin. Arrow keys move, plus and minus zoom."></canvas>
-<canvas id="ov" aria-hidden="true"></canvas>
-<div id="labels" aria-hidden="true"></div>
-<header id="top">
-  <h1>River ledger</h1>
+<header class="hero">
+<div class="words"><h1>River ledger</h1><p class="line">Put a dam on a real Indian river and watch who goes dry.</p><a class="go " href="play.html" data-start><svg viewBox="0 0 16 18" aria-hidden="true"><path d="M1 1l14 8-14 8z"/></svg>Dam the river</a><ul class="facts"><li><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>5 to 20 minutes</li><li><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2"/><path d="M11 18.5h2"/></svg>Phone or laptop</li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.500l5 5L20 6.500"/></svg>Ten real monsoons</li></ul></div>
+<a class="view" href="play.html" data-start tabindex="-1" aria-hidden="true"><picture><source media="(max-width:820px)" srcset="start/hero-p.webp"><img src="start/hero.webp" alt="" fetchpriority="high" decoding="async"></picture></a>
 </header>
-<nav id="modes" aria-label="Views"></nav>
-<div id="impact" aria-live="polite"></div>
-<div id="tools" role="toolbar" aria-label="Change the river"></div>
-<section id="card" hidden></section>
-<aside id="ledger" aria-label="The year's ledger"><button id="ledgerToggle" aria-expanded="false"></button><div id="ledgerBody"></div></aside>
-<footer id="time"><div id="years" role="radiogroup" aria-label="Pick a year"></div><button id="play" aria-label="Play the year"></button><div id="hydro"></div></footer>
-<div id="caption" hidden></div>
-<section id="intro"><div><h2>Dam the river.</h2><div class="row"><button class="big" id="watch">Watch, 60 seconds</button><button class="big alt" id="go">Play</button></div></div></section>
-<dialog id="sheet"></dialog>
-<div id="load"><svg viewBox="0 0 200 20" width="200" aria-hidden="true"><path d="M2 10C20 2 32 18 50 10S82 2 100 10s32 8 50 0 32-8 48 0" fill="none" stroke="#1D2FA8" stroke-width="5" stroke-linecap="round" pathLength="100" stroke-dasharray="0 100"/></svg><p>Filling the river</p></div>
-<noscript><p style="padding:2rem">This model needs JavaScript to run the river.</p></noscript>
-<script src="https://amogh-code.github.io/signature.js" defer></script>
-<script type="module" src="js/app.js"></script>
+<main>
+<section class="idea"><div class="text"><h2>Can a dam make water?</h2><p>No. It can only hold water back and choose who gets it later.</p><p>The Cauvery starts in Karnataka and ends in Tamil Nadu’s rice fields. In a good monsoon there is enough for both. In a bad one, whatever is kept upstream is missing downstream.</p><p>The two states have argued over it for more than a century.</p></div>
+<div class="guess" data-truth="0" data-unit=" thousand hectares" data-pre=""><h3>A new dam that keeps all it can dried 1.7 lakh hectares in 2016. It’s the same dam, but told to catch only floods. How much goes dry now?</h3><div class="field"><div class="dots" style="--rows:5;--ratio:17/5"><i><svg viewBox="0 0 20 20"><path d="M9 20V9C9 4 5 2 1 2c0 5 3 8 8 8zm2 0V7c0-4 3-6 8-6 0 5-3 8-8 8z"/></svg></i><i><svg viewBox="0 0 20 20"><path d="M9 20V9C9 4 5 2 1 2c0 5 3 8 8 8zm2 0V7c0-4 3-6 8-6 0 5-3 8-8 8z"/></svg></i><i><svg viewBox="0 0 20 20"><path d="M9 20V9C9 4 5 2 1 2c0 5 3 8 8 8zm2 0V7c0-4 3-6 8-6 0 5-3 8-8 8z"/></svg></i><i><svg viewBox="0 0 20 20"><path d="M9 20V9C9 4 5 2 1 2c0 5 3 8 8 8zm2 0V7c0-4 3-6 8-6 0 5-3 8-8 8z"/></svg></i><i><svg viewBox="0 0 20 20"><path d="M9 20V9C9 4 5 2 1 2c0 5 3 8 8 8zm2 0V7c0-4 3-6 8-6 0 5-3 8-8 8z"/></svg></i><i><svg viewBox="0 0 20 20"><path d="M9 20V9C9 4 5 2 1 2c0 5 3 8 8 8zm2 0V7c0-4 3-6 8-6 0 5-3 8-8 8z"/></svg></i><i><svg viewBox="0 0 20 20"><path d="M9 20V9C9 4 5 2 1 2c0 5 3 8 8 8zm2 0V7c0-4 3-6 8-6 0 5-3 8-8 8z"/></svg></i><i><svg viewBox="0 0 20 20"><path d="M9 20V9C9 4 5 2 1 2c0 5 3 8 8 8zm2 0V7c0-4 3-6 8-6 0 5-3 8-8 8z"/></svg></i><i><svg viewBox="0 0 20 20"><path d="M9 20V9C9 4 5 2 1 2c0 5 3 8 8 8zm2 0V7c0-4 3-6 8-6 0 5-3 8-8 8z"/></svg></i><i><svg viewBox="0 0 20 20"><path d="M9 20V9C9 4 5 2 1 2c0 5 3 8 8 8zm2 0V7c0-4 3-6 8-6 0 5-3 8-8 8z"/></svg></i><i><svg viewBox="0 0 20 20"><path d="M9 20V9C9 4 5 2 1 2c0 5 3 8 8 8zm2 0V7c0-4 3-6 8-6 0 5-3 8-8 8z"/></svg></i><i><svg viewBox="0 0 20 20"><path d="M9 20V9C9 4 5 2 1 2c0 5 3 8 8 8zm2 0V7c0-4 3-6 8-6 0 5-3 8-8 8z"/></svg></i><i><svg viewBox="0 0 20 20"><path d="M9 20V9C9 4 5 2 1 2c0 5 3 8 8 8zm2 0V7c0-4 3-6 8-6 0 5-3 8-8 8z"/></svg></i><i><svg viewBox="0 0 20 20"><path d="M9 20V9C9 4 5 2 1 2c0 5 3 8 8 8zm2 0V7c0-4 3-6 8-6 0 5-3 8-8 8z"/></svg></i><i><svg viewBox="0 0 20 20"><path d="M9 20V9C9 4 5 2 1 2c0 5 3 8 8 8zm2 0V7c0-4 3-6 8-6 0 5-3 8-8 8z"/></svg></i><i><svg viewBox="0 0 20 20"><path d="M9 20V9C9 4 5 2 1 2c0 5 3 8 8 8zm2 0V7c0-4 3-6 8-6 0 5-3 8-8 8z"/></svg></i><i><svg viewBox="0 0 20 20"><path d="M9 20V9C9 4 5 2 1 2c0 5 3 8 8 8zm2 0V7c0-4 3-6 8-6 0 5-3 8-8 8z"/></svg></i><i><svg viewBox="0 0 20 20"><path d="M9 20V9C9 4 5 2 1 2c0 5 3 8 8 8zm2 0V7c0-4 3-6 8-6 0 5-3 8-8 8z"/></svg></i><i><svg viewBox="0 0 20 20"><path d="M9 20V9C9 4 5 2 1 2c0 5 3 8 8 8zm2 0V7c0-4 3-6 8-6 0 5-3 8-8 8z"/></svg></i><i><svg viewBox="0 0 20 20"><path d="M9 20V9C9 4 5 2 1 2c0 5 3 8 8 8zm2 0V7c0-4 3-6 8-6 0 5-3 8-8 8z"/></svg></i><i><svg viewBox="0 0 20 20"><path d="M9 20V9C9 4 5 2 1 2c0 5 3 8 8 8zm2 0V7c0-4 3-6 8-6 0 5-3 8-8 8z"/></svg></i><i><svg viewBox="0 0 20 20"><path d="M9 20V9C9 4 5 2 1 2c0 5 3 8 8 8zm2 0V7c0-4 3-6 8-6 0 5-3 8-8 8z"/></svg></i><i><svg viewBox="0 0 20 20"><path d="M9 20V9C9 4 5 2 1 2c0 5 3 8 8 8zm2 0V7c0-4 3-6 8-6 0 5-3 8-8 8z"/></svg></i><i><svg viewBox="0 0 20 20"><path d="M9 20V9C9 4 5 2 1 2c0 5 3 8 8 8zm2 0V7c0-4 3-6 8-6 0 5-3 8-8 8z"/></svg></i><i><svg viewBox="0 0 20 20"><path d="M9 20V9C9 4 5 2 1 2c0 5 3 8 8 8zm2 0V7c0-4 3-6 8-6 0 5-3 8-8 8z"/></svg></i><i><svg viewBox="0 0 20 20"><path d="M9 20V9C9 4 5 2 1 2c0 5 3 8 8 8zm2 0V7c0-4 3-6 8-6 0 5-3 8-8 8z"/></svg></i><i><svg viewBox="0 0 20 20"><path d="M9 20V9C9 4 5 2 1 2c0 5 3 8 8 8zm2 0V7c0-4 3-6 8-6 0 5-3 8-8 8z"/></svg></i><i><svg viewBox="0 0 20 20"><path d="M9 20V9C9 4 5 2 1 2c0 5 3 8 8 8zm2 0V7c0-4 3-6 8-6 0 5-3 8-8 8z"/></svg></i><i><svg viewBox="0 0 20 20"><path d="M9 20V9C9 4 5 2 1 2c0 5 3 8 8 8zm2 0V7c0-4 3-6 8-6 0 5-3 8-8 8z"/></svg></i><i><svg viewBox="0 0 20 20"><path d="M9 20V9C9 4 5 2 1 2c0 5 3 8 8 8zm2 0V7c0-4 3-6 8-6 0 5-3 8-8 8z"/></svg></i><i><svg viewBox="0 0 20 20"><path d="M9 20V9C9 4 5 2 1 2c0 5 3 8 8 8zm2 0V7c0-4 3-6 8-6 0 5-3 8-8 8z"/></svg></i><i><svg viewBox="0 0 20 20"><path d="M9 20V9C9 4 5 2 1 2c0 5 3 8 8 8zm2 0V7c0-4 3-6 8-6 0 5-3 8-8 8z"/></svg></i><i><svg viewBox="0 0 20 20"><path d="M9 20V9C9 4 5 2 1 2c0 5 3 8 8 8zm2 0V7c0-4 3-6 8-6 0 5-3 8-8 8z"/></svg></i><i><svg viewBox="0 0 20 20"><path d="M9 20V9C9 4 5 2 1 2c0 5 3 8 8 8zm2 0V7c0-4 3-6 8-6 0 5-3 8-8 8z"/></svg></i><i><svg viewBox="0 0 20 20"><path d="M9 20V9C9 4 5 2 1 2c0 5 3 8 8 8zm2 0V7c0-4 3-6 8-6 0 5-3 8-8 8z"/></svg></i><i><svg viewBox="0 0 20 20"><path d="M9 20V9C9 4 5 2 1 2c0 5 3 8 8 8zm2 0V7c0-4 3-6 8-6 0 5-3 8-8 8z"/></svg></i><i><svg viewBox="0 0 20 20"><path d="M9 20V9C9 4 5 2 1 2c0 5 3 8 8 8zm2 0V7c0-4 3-6 8-6 0 5-3 8-8 8z"/></svg></i><i><svg viewBox="0 0 20 20"><path d="M9 20V9C9 4 5 2 1 2c0 5 3 8 8 8zm2 0V7c0-4 3-6 8-6 0 5-3 8-8 8z"/></svg></i><i><svg viewBox="0 0 20 20"><path d="M9 20V9C9 4 5 2 1 2c0 5 3 8 8 8zm2 0V7c0-4 3-6 8-6 0 5-3 8-8 8z"/></svg></i><i><svg viewBox="0 0 20 20"><path d="M9 20V9C9 4 5 2 1 2c0 5 3 8 8 8zm2 0V7c0-4 3-6 8-6 0 5-3 8-8 8z"/></svg></i><i><svg viewBox="0 0 20 20"><path d="M9 20V9C9 4 5 2 1 2c0 5 3 8 8 8zm2 0V7c0-4 3-6 8-6 0 5-3 8-8 8z"/></svg></i><i><svg viewBox="0 0 20 20"><path d="M9 20V9C9 4 5 2 1 2c0 5 3 8 8 8zm2 0V7c0-4 3-6 8-6 0 5-3 8-8 8z"/></svg></i><i><svg viewBox="0 0 20 20"><path d="M9 20V9C9 4 5 2 1 2c0 5 3 8 8 8zm2 0V7c0-4 3-6 8-6 0 5-3 8-8 8z"/></svg></i><i><svg viewBox="0 0 20 20"><path d="M9 20V9C9 4 5 2 1 2c0 5 3 8 8 8zm2 0V7c0-4 3-6 8-6 0 5-3 8-8 8z"/></svg></i><i><svg viewBox="0 0 20 20"><path d="M9 20V9C9 4 5 2 1 2c0 5 3 8 8 8zm2 0V7c0-4 3-6 8-6 0 5-3 8-8 8z"/></svg></i><i><svg viewBox="0 0 20 20"><path d="M9 20V9C9 4 5 2 1 2c0 5 3 8 8 8zm2 0V7c0-4 3-6 8-6 0 5-3 8-8 8z"/></svg></i><i><svg viewBox="0 0 20 20"><path d="M9 20V9C9 4 5 2 1 2c0 5 3 8 8 8zm2 0V7c0-4 3-6 8-6 0 5-3 8-8 8z"/></svg></i><i><svg viewBox="0 0 20 20"><path d="M9 20V9C9 4 5 2 1 2c0 5 3 8 8 8zm2 0V7c0-4 3-6 8-6 0 5-3 8-8 8z"/></svg></i><i><svg viewBox="0 0 20 20"><path d="M9 20V9C9 4 5 2 1 2c0 5 3 8 8 8zm2 0V7c0-4 3-6 8-6 0 5-3 8-8 8z"/></svg></i><i><svg viewBox="0 0 20 20"><path d="M9 20V9C9 4 5 2 1 2c0 5 3 8 8 8zm2 0V7c0-4 3-6 8-6 0 5-3 8-8 8z"/></svg></i><i><svg viewBox="0 0 20 20"><path d="M9 20V9C9 4 5 2 1 2c0 5 3 8 8 8zm2 0V7c0-4 3-6 8-6 0 5-3 8-8 8z"/></svg></i><i><svg viewBox="0 0 20 20"><path d="M9 20V9C9 4 5 2 1 2c0 5 3 8 8 8zm2 0V7c0-4 3-6 8-6 0 5-3 8-8 8z"/></svg></i><i><svg viewBox="0 0 20 20"><path d="M9 20V9C9 4 5 2 1 2c0 5 3 8 8 8zm2 0V7c0-4 3-6 8-6 0 5-3 8-8 8z"/></svg></i><i><svg viewBox="0 0 20 20"><path d="M9 20V9C9 4 5 2 1 2c0 5 3 8 8 8zm2 0V7c0-4 3-6 8-6 0 5-3 8-8 8z"/></svg></i><i><svg viewBox="0 0 20 20"><path d="M9 20V9C9 4 5 2 1 2c0 5 3 8 8 8zm2 0V7c0-4 3-6 8-6 0 5-3 8-8 8z"/></svg></i><i><svg viewBox="0 0 20 20"><path d="M9 20V9C9 4 5 2 1 2c0 5 3 8 8 8zm2 0V7c0-4 3-6 8-6 0 5-3 8-8 8z"/></svg></i><i><svg viewBox="0 0 20 20"><path d="M9 20V9C9 4 5 2 1 2c0 5 3 8 8 8zm2 0V7c0-4 3-6 8-6 0 5-3 8-8 8z"/></svg></i><i><svg viewBox="0 0 20 20"><path d="M9 20V9C9 4 5 2 1 2c0 5 3 8 8 8zm2 0V7c0-4 3-6 8-6 0 5-3 8-8 8z"/></svg></i><i><svg viewBox="0 0 20 20"><path d="M9 20V9C9 4 5 2 1 2c0 5 3 8 8 8zm2 0V7c0-4 3-6 8-6 0 5-3 8-8 8z"/></svg></i><i><svg viewBox="0 0 20 20"><path d="M9 20V9C9 4 5 2 1 2c0 5 3 8 8 8zm2 0V7c0-4 3-6 8-6 0 5-3 8-8 8z"/></svg></i><i><svg viewBox="0 0 20 20"><path d="M9 20V9C9 4 5 2 1 2c0 5 3 8 8 8zm2 0V7c0-4 3-6 8-6 0 5-3 8-8 8z"/></svg></i><i><svg viewBox="0 0 20 20"><path d="M9 20V9C9 4 5 2 1 2c0 5 3 8 8 8zm2 0V7c0-4 3-6 8-6 0 5-3 8-8 8z"/></svg></i><i><svg viewBox="0 0 20 20"><path d="M9 20V9C9 4 5 2 1 2c0 5 3 8 8 8zm2 0V7c0-4 3-6 8-6 0 5-3 8-8 8z"/></svg></i><i><svg viewBox="0 0 20 20"><path d="M9 20V9C9 4 5 2 1 2c0 5 3 8 8 8zm2 0V7c0-4 3-6 8-6 0 5-3 8-8 8z"/></svg></i><i><svg viewBox="0 0 20 20"><path d="M9 20V9C9 4 5 2 1 2c0 5 3 8 8 8zm2 0V7c0-4 3-6 8-6 0 5-3 8-8 8z"/></svg></i><i><svg viewBox="0 0 20 20"><path d="M9 20V9C9 4 5 2 1 2c0 5 3 8 8 8zm2 0V7c0-4 3-6 8-6 0 5-3 8-8 8z"/></svg></i><i><svg viewBox="0 0 20 20"><path d="M9 20V9C9 4 5 2 1 2c0 5 3 8 8 8zm2 0V7c0-4 3-6 8-6 0 5-3 8-8 8z"/></svg></i><i><svg viewBox="0 0 20 20"><path d="M9 20V9C9 4 5 2 1 2c0 5 3 8 8 8zm2 0V7c0-4 3-6 8-6 0 5-3 8-8 8z"/></svg></i><i><svg viewBox="0 0 20 20"><path d="M9 20V9C9 4 5 2 1 2c0 5 3 8 8 8zm2 0V7c0-4 3-6 8-6 0 5-3 8-8 8z"/></svg></i><i><svg viewBox="0 0 20 20"><path d="M9 20V9C9 4 5 2 1 2c0 5 3 8 8 8zm2 0V7c0-4 3-6 8-6 0 5-3 8-8 8z"/></svg></i><i><svg viewBox="0 0 20 20"><path d="M9 20V9C9 4 5 2 1 2c0 5 3 8 8 8zm2 0V7c0-4 3-6 8-6 0 5-3 8-8 8z"/></svg></i><i><svg viewBox="0 0 20 20"><path d="M9 20V9C9 4 5 2 1 2c0 5 3 8 8 8zm2 0V7c0-4 3-6 8-6 0 5-3 8-8 8z"/></svg></i><i><svg viewBox="0 0 20 20"><path d="M9 20V9C9 4 5 2 1 2c0 5 3 8 8 8zm2 0V7c0-4 3-6 8-6 0 5-3 8-8 8z"/></svg></i><i><svg viewBox="0 0 20 20"><path d="M9 20V9C9 4 5 2 1 2c0 5 3 8 8 8zm2 0V7c0-4 3-6 8-6 0 5-3 8-8 8z"/></svg></i><i><svg viewBox="0 0 20 20"><path d="M9 20V9C9 4 5 2 1 2c0 5 3 8 8 8zm2 0V7c0-4 3-6 8-6 0 5-3 8-8 8z"/></svg></i><i><svg viewBox="0 0 20 20"><path d="M9 20V9C9 4 5 2 1 2c0 5 3 8 8 8zm2 0V7c0-4 3-6 8-6 0 5-3 8-8 8z"/></svg></i><i><svg viewBox="0 0 20 20"><path d="M9 20V9C9 4 5 2 1 2c0 5 3 8 8 8zm2 0V7c0-4 3-6 8-6 0 5-3 8-8 8z"/></svg></i><i><svg viewBox="0 0 20 20"><path d="M9 20V9C9 4 5 2 1 2c0 5 3 8 8 8zm2 0V7c0-4 3-6 8-6 0 5-3 8-8 8z"/></svg></i><i><svg viewBox="0 0 20 20"><path d="M9 20V9C9 4 5 2 1 2c0 5 3 8 8 8zm2 0V7c0-4 3-6 8-6 0 5-3 8-8 8z"/></svg></i><i><svg viewBox="0 0 20 20"><path d="M9 20V9C9 4 5 2 1 2c0 5 3 8 8 8zm2 0V7c0-4 3-6 8-6 0 5-3 8-8 8z"/></svg></i><i><svg viewBox="0 0 20 20"><path d="M9 20V9C9 4 5 2 1 2c0 5 3 8 8 8zm2 0V7c0-4 3-6 8-6 0 5-3 8-8 8z"/></svg></i><i><svg viewBox="0 0 20 20"><path d="M9 20V9C9 4 5 2 1 2c0 5 3 8 8 8zm2 0V7c0-4 3-6 8-6 0 5-3 8-8 8z"/></svg></i><i><svg viewBox="0 0 20 20"><path d="M9 20V9C9 4 5 2 1 2c0 5 3 8 8 8zm2 0V7c0-4 3-6 8-6 0 5-3 8-8 8z"/></svg></i><i><svg viewBox="0 0 20 20"><path d="M9 20V9C9 4 5 2 1 2c0 5 3 8 8 8zm2 0V7c0-4 3-6 8-6 0 5-3 8-8 8z"/></svg></i><i><svg viewBox="0 0 20 20"><path d="M9 20V9C9 4 5 2 1 2c0 5 3 8 8 8zm2 0V7c0-4 3-6 8-6 0 5-3 8-8 8z"/></svg></i></div><input type="range" min="0" max="170" step="1" value="60" aria-label="A new dam that keeps all it can dried 1.7 lakh hectares in 2016. It’s the same dam, but told to catch only floods. How much goes dry now?"></div><div class="read"><output></output><button class="check" type="button">See the answer</button></div><p class="why" aria-live="polite">None. The wall never changed. Only its rule did. Most fights about dams are really fights about the rule.</p></div></section>
+<section class="take"><p>Every drop you take is written down against someone.</p><p>So the river here is a ledger that has to balance. Blue is water arriving. Red is water that no longer comes. You can’t win by hiding the loss.</p></section>
+<section class="how"><h2>What you do</h2>
+<ol class="steps"><li class="on"><button type="button" aria-expanded="true"><h3>Tap to build a dam</h3><p>Tap the yellow dot, or anywhere on the river. The farms that lose their water turn red.</p></button><figure><picture><source media="(max-width:820px)" srcset="start/1-p.webp"><img src="start/1.webp" alt="Tap to build a dam" loading="lazy" decoding="async"></picture></figure></li>
+<li><button type="button" aria-expanded="false"><h3>Change its rule</h3><p>Keep it all, share by the court’s order, or catch only floods. Then try another year from the bars below.</p></button><figure><picture><source media="(max-width:820px)" srcset="start/2-p.webp"><img src="start/2.webp" alt="Change its rule" loading="lazy" decoding="async"></picture></figure></li>
+<li><button type="button" aria-expanded="false"><h3>Learn in eight challenges</h3><p>The last one asks you to find water for Bengaluru without drying a single farm.</p></button><figure><picture><source media="(max-width:820px)" srcset="start/3-p.webp"><img src="start/3.webp" alt="Learn in eight challenges" loading="lazy" decoding="async"></picture></figure></li></ol></section>
+<section class="know"><h2>Good to know</h2><div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.500l5 5L20 6.500"/></svg><h3>What is real</h3><p>The land, the rain and the flow into the big dams, day by day from June 2016 to May 2026.</p></div><div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.500L22 20.500H2zM12 10v5M12 17.700v.1"/></svg><h3>What it can’t do</h3><p>It’s for learning. Don’t plan a real dam or argue a court case with it. Groundwater isn’t in it.</p></div><div><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><h3>One minute only?</h3><p>Press Watch for the whole story in 60 seconds.</p></div></section>
+</main>
+<footer class="end"><h2>Who will you leave dry?</h2><a class="go " href="play.html" data-start><svg viewBox="0 0 16 18" aria-hidden="true"><path d="M1 1l14 8-14 8z"/></svg>Dam the river</a><a class="more" href="https://amogh-code.github.io/about/?river-ledger">How it was made, and its sources</a></footer>
+<a class="go float" href="play.html" data-start><svg viewBox="0 0 16 18" aria-hidden="true"><path d="M1 1l14 8-14 8z"/></svg>Start</a>
+<div class="wipe"></div>
+<script>
+(() => {
+  const $ = (q, r = document) => r.querySelector(q), $$ = (q, r = document) => [...r.querySelectorAll(q)];
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, laptop = matchMedia('(min-width:821px)');
+
+  // Start: the button's colour floods the screen, then the project opens.
+  const enter = (a, x, y) => {
+    document.body.style.setProperty('--x', x + 'px'); document.body.style.setProperty('--y', y + 'px');
+    document.body.classList.add('leaving'); setTimeout(() => { location.href = a.href; }, calm ? 0 : 380);
+  };
+  for (const a of $$('a[data-start]')) a.addEventListener('click', e => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return;
+    e.preventDefault(); const b = a.getBoundingClientRect(); enter(a, e.clientX || b.left + b.width / 2, e.clientY || b.top + b.height / 2);
+  });
+  addEventListener('pageshow', () => document.body.classList.remove('leaving'));
+  addEventListener('keydown', e => { if (e.key === 'Enter' && document.activeElement === document.body) $('.hero .go').click(); });
+  const warm = () => { const l = document.createElement('link'); l.rel = 'prefetch'; l.href = 'play.html'; document.head.append(l); };
+  const net = navigator.connection || {};
+  if (!document.body.dataset.heavy && !net.saveData) addEventListener('load', () => setTimeout(warm, 1200)); 
+
+  const float = $('.float'), seen = new Set();
+  const io = new IntersectionObserver(es => { for (const e of es) e.isIntersecting ? seen.add(e.target) : seen.delete(e.target); float.classList.toggle('show', !seen.size); });
+  $$('.hero .go,.end .go').forEach(a => io.observe(a));
+
+  // Steps: point at one on a laptop, swipe on a phone.
+  const steps = $$('.steps li'), show = li => steps.forEach(s => { s.classList.toggle('on', s === li); $('button', s).setAttribute('aria-expanded', s === li); });
+  steps.forEach((li, i) => {
+    const b = $('button', li);
+    b.addEventListener('click', () => { if (laptop.matches) show(li); else li.scrollIntoView({ behavior: 'smooth', inline: 'start', block: 'nearest' }); });
+    b.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse' && laptop.matches) show(li); });
+    b.addEventListener('keydown', e => { const n = { ArrowDown: 1, ArrowUp: -1 }[e.key]; if (n && steps[i + n]) { e.preventDefault(); $('button', steps[i + n]).focus(); show(steps[i + n]); } });
+  });
+
+  // Guess first.
+  const g = $('.guess'); if (!g) return;
+  const range = $('input', g), out = $('output', g), cells = $$('.dots i', g), mine = $('.mine b', g), truth = +g.dataset.truth, unit = g.dataset.unit || '', done = () => g.classList.contains('done');
+  const say = v => (g.dataset.pre || '') + (+v).toLocaleString('en-IN') + unit;
+  if (range) {
+    const top = +range.max;
+    const draw = () => { const v = +range.value; out.textContent = say(v); cells.forEach((c, i) => c.classList.toggle('me', i < Math.round(v / top * cells.length))); if (mine) mine.parentNode.style.setProperty('--v', v / top * 100); };
+    range.addEventListener('input', () => { g.classList.add('touched'); draw(); }); draw();
+    $('.check', g).addEventListener('click', () => {
+      if (!g.classList.contains('touched')) return range.focus();
+      g.classList.add('done'); range.disabled = true;
+      const n = Math.round(truth / top * cells.length), pace = Math.min(18, 900 / Math.max(1, n));
+      cells.slice(0, n).forEach((c, i) => calm ? c.classList.add('yes') : setTimeout(() => c.classList.add('yes'), i * pace));
+      const from = +range.value, t0 = performance.now(), tick = t => { const k = calm ? 1 : Math.min(1, (t - t0) / 900), v = from + (truth - from) * (1 - (1 - k) ** 3); out.textContent = say(k < 1 ? Math.round(v) : truth); if (k < 1) requestAnimationFrame(tick); };
+      requestAnimationFrame(tick);
+    });
+  } else $$('.picks button', g).forEach((b, i) => b.addEventListener('click', () => {
+    if (done()) return; b.classList.add('mine'); $$('.picks button', g)[truth].classList.add('yes'); g.classList.add('done');
+  }));
+})();
+</script>
 </body>
 </html>
